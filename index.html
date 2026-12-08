@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sleek Hardware Speed Proof — Creative Reference Board</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #080A0D;
+      --surface: #0E1117;
+      --surface-2: #141923;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.20);
+      --text: #F4F6F9;
+      --muted: #9AA4B2;
+      --dim: #667080;
+      --accent: #7DD3FC;
+      --yes: #34D399;
+      --maybe: #FBBF24;
+      --pass: #F87171;
+      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { background: var(--bg); color: var(--text); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+    body { background: radial-gradient(1200px 600px at 50% -10%, rgba(125, 211, 252, 0.06), transparent 60%), var(--bg); min-height: 100vh; }
+
+    a { color: inherit; text-decoration: none; }
+
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 28px 20px 80px; }
+
+    /* Top Bar */
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+      gap: 20px; padding-bottom: 24px; border-bottom: 1px solid var(--border);
+    }
+    .kicker {
+      font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--accent); margin-bottom: 8px;
+    }
+    h1 {
+      font-size: clamp(26px, 4vw, 40px); font-weight: 800; letter-spacing: -0.035em; line-height: 1.08;
+    }
+    .subtitle {
+      margin-top: 10px; max-width: 680px; color: var(--muted); font-size: 15px; line-height: 1.55;
+    }
+
+    .actions {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .stats {
+      font-family: var(--mono); font-size: 12px; font-variant-numeric: tabular-nums;
+      color: var(--muted); padding: 9px 12px; border: 1px solid var(--border);
+      border-radius: 6px; background: var(--surface);
+    }
+    .btn {
+      font-family: var(--mono); font-size: 12px; font-weight: 500;
+      padding: 9px 14px; border-radius: 6px; border: 1px solid var(--border-strong);
+      background: var(--text); color: var(--bg); cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn:active { transform: translateY(1px); }
+    .btn-ghost {
+      background: var(--surface); color: var(--muted); border-color: var(--border);
+    }
+    .btn-ghost:hover { color: var(--text); border-color: var(--border-strong); }
+
+    /* Filter Tabs */
+    .filters {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(8, 10, 13, 0.88); backdrop-filter: blur(12px);
+      display: flex; gap: 8px; overflow-x: auto; padding: 14px 0;
+      border-bottom: 1px solid var(--border); margin-bottom: 28px;
+      scrollbar-width: none;
+    }
+    .filters::-webkit-scrollbar { display: none; }
+    .tab {
+      flex: 0 0 auto; font-family: var(--mono); font-size: 12px;
+      padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--muted); cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab:hover { color: var(--text); border-color: var(--border-strong); }
+    .tab.active {
+      background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 600;
+    }
+
+    /* Section */
+    .section { margin-bottom: 44px; }
+    .section.hidden { display: none; }
+    .section-head {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+      margin-bottom: 16px;
+    }
+    .section-title {
+      font-size: 18px; font-weight: 700; letter-spacing: -0.02em;
+    }
+    .section-num {
+      font-family: var(--mono); font-size: 12px; color: var(--dim); margin-right: 8px;
+    }
+    .section-count {
+      font-family: var(--mono); font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums;
+    }
+
+    /* Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+      gap: 18px;
+    }
+    @media (max-width: 480px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    /* Card */
+    .card {
+      display: flex; flex-direction: column;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      overflow: hidden; transition: border-color 0.2s ease;
+    }
+    .card:hover { border-color: var(--border-strong); }
+    .card[data-vote="yes"] { border-color: rgba(52, 211, 153, 0.55); }
+    .card[data-vote="maybe"] { border-color: rgba(251, 191, 36, 0.45); }
+    .card[data-vote="pass"] { opacity: 0.55; }
+
+    /* Media */
+    .media {
+      position: relative; aspect-ratio: 16 / 9; background: #050608;
+      border-bottom: 1px solid var(--border); overflow: hidden;
+    }
+    .media img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      filter: contrast(1.04) brightness(0.92);
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), filter 0.25s ease;
+    }
+    .yt-trigger {
+      position: relative; width: 100%; height: 100%; border: 0; padding: 0;
+      background: none; cursor: pointer; display: block; text-align: left;
+    }
+    .yt-trigger:hover img { transform: scale(1.03); filter: contrast(1.06) brightness(1); }
+    .play-pill {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      width: 56px; height: 56px; border-radius: 50%;
+      background: rgba(8, 10, 13, 0.82); border: 1px solid rgba(255, 255, 255, 0.28);
+      display: grid; place-items: center; backdrop-filter: blur(6px);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .yt-trigger:hover .play-pill { transform: translate(-50%, -50%) scale(1.08); background: rgba(16, 20, 27, 0.95); }
+    .play-tri {
+      width: 0; height: 0; margin-left: 4px;
+      border-top: 9px solid transparent; border-bottom: 9px solid transparent;
+      border-left: 15px solid #fff;
+    }
+    .media iframe {
+      position: absolute; inset: 0; width: 100%; height: 100%; border: 0;
+    }
+
+    /* Portfolio visual plate */
+    .studio-plate {
+      display: flex; flex-direction: column; justify-content: space-between;
+      width: 100%; height: 100%; padding: 20px;
+      background:
+        radial-gradient(400px 200px at 85% 15%, rgba(125, 211, 252, 0.12), transparent 60%),
+        linear-gradient(155deg, #10151F 0%, #07090C 100%);
+    }
+    .studio-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--accent);
+    }
+    .studio-url {
+      font-family: var(--mono); font-size: 12px; color: var(--muted);
+      display: flex; align-items: center; justify-content: space-between;
+      padding-top: 12px; border-top: 1px solid var(--border);
+    }
+    .studio-plate:hover .studio-url { color: var(--text); }
+    .studio-big {
+      font-size: 24px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; color: var(--text);
+    }
+
+    /* Body */
+    .body {
+      padding: 16px 18px 14px; display: flex; flex-direction: column; gap: 10px; flex: 1;
+    }
+    .card-top {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+    }
+    .creator {
+      font-family: var(--mono); font-size: 11px; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--dim); margin-bottom: 3px;
+    }
+    .title {
+      font-size: 16px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.3;
+    }
+    .ext-link {
+      flex: 0 0 auto; font-family: var(--mono); font-size: 11px; color: var(--muted);
+      padding: 4px 8px; border: 1px solid var(--border); border-radius: 5px;
+      transition: all 0.15s ease;
+    }
+    .ext-link:hover { color: var(--text); border-color: var(--border-strong); background: var(--surface-2); }
+
+    .pull {
+      font-size: 13.5px; line-height: 1.55; color: #D4DBE5;
+    }
+    .pull strong {
+      font-family: var(--mono); font-size: 11px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin-right: 6px;
+    }
+    .leave {
+      font-size: 12.5px; line-height: 1.5; color: var(--muted);
+      padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .leave strong {
+      font-family: var(--mono); font-size: 10.5px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.06em; color: var(--dim); margin-right: 6px;
+    }
+
+    /* Vote + Note footer */
+    .footer {
+      padding: 10px 18px 14px; border-top: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.015);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .votes {
+      display: flex; gap: 6px; align-items: center;
+    }
+    .vbtn {
+      font-family: var(--mono); font-size: 11px; padding: 5px 10px;
+      border-radius: 5px; border: 1px solid var(--border); background: transparent;
+      color: var(--muted); cursor: pointer; transition: all 0.12s ease;
+    }
+    .vbtn:hover { color: var(--text); border-color: var(--border-strong); }
+    .vbtn.active-yes { background: rgba(52, 211, 153, 0.16); color: var(--yes); border-color: rgba(52, 211, 153, 0.5); }
+    .vbtn.active-maybe { background: rgba(251, 191, 36, 0.15); color: var(--maybe); border-color: rgba(251, 191, 36, 0.45); }
+    .vbtn.active-pass { background: rgba(248, 113, 113, 0.14); color: var(--pass); border-color: rgba(248, 113, 113, 0.45); }
+
+    .note-input {
+      width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 5px;
+      padding: 6px 9px; font-family: var(--sans); font-size: 12px; color: var(--text);
+      outline: none;
+    }
+    .note-input::placeholder { color: var(--dim); }
+    .note-input:focus { border-color: var(--border-strong); }
+
+    /* Bottom craft insight */
+    .callout {
+      margin-top: 20px; padding: 20px 22px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface);
+    }
+    .callout h3 {
+      font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--accent); margin-bottom: 8px;
+    }
+    .callout p {
+      font-size: 14px; line-height: 1.6; color: #D4DBE5; max-width: 900px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div>
+        <div class="kicker">Creative Direction · Reference Board</div>
+        <h1>Sleek Hardware Speed Proof</h1>
+        <p class="subtitle">
+          Curated film, lighting, typography, and sound references—chosen for one specific craft lever to pull from each, never copying a whole ad. Click any video thumbnail to play inline, vote Yes / Maybe / Pass, and copy your picks.
+        </p>
+      </div>
+      <div class="actions">
+        <div class="stats" id="stats">0 Yes · 0 Maybe</div>
+        <button class="btn btn-ghost" id="resetBtn" type="button">Reset</button>
+        <button class="btn" id="copyBtn" type="button">Copy Picks</button>
+      </div>
+    </header>
+
+    <nav class="filters" id="filters" aria-label="Filter by craft dimension">
+      <button class="tab active" data-cat="all" type="button">All (21)</button>
+      <button class="tab" data-cat="hardware" type="button">1. Hardware</button>
+      <button class="tab" data-cat="glass" type="button">2. Glass &amp; Light</button>
+      <button class="tab" data-cat="obsidian" type="button">3. Obsidian Craft</button>
+      <button class="tab" data-cat="time" type="button">4. Time &amp; Numerals</button>
+      <button class="tab" data-cat="type" type="button">5. Kinetic Type</button>
+      <button class="tab" data-cat="sound" type="button">6. Sound &amp; Silence</button>
+    </nav>
+
+    <main id="board"></main>
+
+    <section class="callout">
+      <h3>Motion Benchmark Note · Role-Based Timing</h3>
+      <p>
+        Frame-by-frame analysis of top motion pieces shows why uniform transitions feel robotic: amateur templates apply the exact same steep 0.20s snap to every element. Elite films vary curve and duration by role—crisp fast snaps for live numbers and ticks, calm weighted 0.5–1.0s entrances for hero lines, zero overshoot, and zero idle drift.
+      </p>
+    </section>
+  </div>
+
+  <script>
+    const SECTIONS = [
+      {
+        id: "hardware",
+        num: "01",
+        title: "Everyday Kitchen Hardware Elevated to Flagship Design",
+        items: [
+          {
+            id: "balmuda-brew",
+            creator: "BALMUDA",
+            title: "BALMUDA The Brew",
+            url: "https://www.youtube.com/watch?v=FE6Se0OXwb4",
+            yt: "FE6Se0OXwb4",
+            pull: "Low-key chiaroscuro lighting on a kitchen appliance, backlighting through moving liquid, stripped-back room acoustics, and the subtle mechanical pendulum tick + completion chime that turns waiting into ritual.",
+            leave: "2-minute slow fade-in and Japanese narration—mobile feeds demand moving water and proof on Frame 1."
+          },
+          {
+            id: "aarke-carbonator",
+            creator: "aarke",
+            title: "Introducing Carbonator Pro",
+            url: "https://www.youtube.com/watch?v=-hMW_IqWSFA",
+            yt: "-hMW_IqWSFA",
+            pull: "Scandinavian material seriousness applied directly to a glass water vessel—composed symmetry, crisp tactile lock/pour mechanics, and sparse editorial type that lets glass own the frame.",
+            leave: "Slow tabletop ambience without an early speed hook."
+          },
+          {
+            id: "fellow-stagg",
+            creator: "Fellow",
+            title: "Introducing Stagg EKG Pro & Pro Studio Edition",
+            url: "https://www.youtube.com/watch?v=DorpJJGYVds",
+            yt: "DorpJJGYVds",
+            pull: "Turning a countertop water tool into a luxury design object with dark matte surfaces, clean digital dial readouts, and unhurried confidence."
+          }
+        ]
+      },
+      {
+        id: "glass",
+        num: "02",
+        title: "Clear Glass, Refracted Water & Dark-Field Lighting",
+        items: [
+          {
+            id: "mvsm-ilohas",
+            creator: "ManvsMachine",
+            title: "Ilohas Water — Nature by Design",
+            url: "https://mvsm.com/project/ilohas",
+            domain: "mvsm.com/project/ilohas",
+            pull: "How crystal-clear water bends light, refracts surfaces, and feels unmistakably pure—plus how typography can interact optically with liquid rather than sitting flat on top."
+          },
+          {
+            id: "steve-giralt",
+            creator: "Steve Giralt / The Garage",
+            title: "Tabletop & Liquid Director Reels",
+            url: "https://vimeo.com/stevegiralt",
+            domain: "vimeo.com/stevegiralt",
+            pull: "Gold standard for high-speed tabletop liquid cinematography—razor-sharp specular edge lines on clear glass, dramatic dark-field contrast, and zero-jitter robotic camera moves."
+          },
+          {
+            id: "tin-house-backplates",
+            creator: "Tin House Studio",
+            title: "Advanced Drink Photography Lighting: Backplates",
+            url: "https://www.youtube.com/watch?v=YBWYhgiBqAQ",
+            yt: "YBWYhgiBqAQ",
+            pull: "Exact optical law for dark-background glass: clear glass disappears on black unless you carve bright rim streaks and refract light through the liquid. Great gut-check for post relighting."
+          },
+          {
+            id: "daniel-schiffer",
+            creator: "Daniel Schiffer",
+            title: "Dark & Moody Product Videos",
+            url: "https://www.youtube.com/watch?v=QwtPETjfbnU",
+            yt: "QwtPETjfbnU",
+            pull: "How sharp dark-field contrast, tight framing, and tactile foley make an ordinary glass vessel look 10x more expensive in short-form pacing."
+          }
+        ]
+      },
+      {
+        id: "obsidian",
+        num: "03",
+        title: "Obsidian Hardware Sculpting & Craft Authority",
+        items: [
+          {
+            id: "mvsm-imac",
+            creator: "ManvsMachine",
+            title: "Apple iMac Pro",
+            url: "https://mvsm.com/project/imac-pro",
+            domain: "mvsm.com/project/imac-pro",
+            pull: "Pure dark-on-dark obsidian luxury—how subtle specular gradients and negative space make hardware look sculptural instead of muddy."
+          },
+          {
+            id: "futuredeluxe",
+            creator: "FutureDeluxe",
+            title: "Product in Motion (Bang & Olufsen, Hublot, Sonos)",
+            url: "https://futuredeluxe.com/product",
+            domain: "futuredeluxe.com/product",
+            pull: "Flagship hardware reel grammar: dark architectural staging, tactile micro-textures, weighted camera inertia, and zero cheap ad clutter."
+          },
+          {
+            id: "leica-boring",
+            creator: "Leica Camera",
+            title: "The Most Boring Ad Ever Made?",
+            url: "https://www.youtube.com/watch?v=PpSMW5H7FPQ",
+            yt: "PpSMW5H7FPQ",
+            pull: "Radical deadpan confidence in letting real physical craft play without hype—a vital counterbalance so the cut never feels fidgety or over-edited."
+          }
+        ]
+      },
+      {
+        id: "time",
+        num: "04",
+        title: "Visualizing Time, Speed & Precision Numerals",
+        items: [
+          {
+            id: "omega-paris",
+            creator: "OMEGA",
+            title: "Olympic Timekeeping (Paris 2024)",
+            url: "https://www.youtube.com/watch?v=RqERxfoul28",
+            yt: "RqERxfoul28",
+            pull: "Calibrated millisecond/second readouts and crisp split geometry that make time feel official and undeniable rather than like a cheesy countdown sticker."
+          },
+          {
+            id: "territory-power",
+            creator: "Territory Studio",
+            title: "Project Power — Screen Telemetry",
+            url: "https://territorystudio.com/project/projectpower/",
+            domain: "territorystudio.com/project/projectpower",
+            pull: "Monospaced tabular numerals, razor-thin hairline gauges, and optical diagnostic markings that read like precision instruments—zero heavy SaaS boxes or gamer HUD clutter."
+          },
+          {
+            id: "territory-foundation",
+            creator: "Territory Studio",
+            title: "Foundation — Custom Typographic Systems",
+            url: "https://territorystudio.com/project/foundation/",
+            domain: "territorystudio.com/project/foundation",
+            pull: "Architectural grid discipline and engineered numeral/type hierarchies integrated cleanly into dark cinematic frames."
+          },
+          {
+            id: "grand-seiko",
+            creator: "Grand Seiko",
+            title: "9R Spring Drive — Fluid Horology",
+            url: "https://www.youtube.com/watch?v=p53hrlW2Bbk",
+            yt: "p53hrlW2Bbk",
+            pull: "Horological stillness and continuous sweep motion—how measuring time can look calm, smooth, and hypnotic instead of frantic."
+          }
+        ]
+      },
+      {
+        id: "type",
+        num: "05",
+        title: "Kinetic Typography, Scale & Materiality",
+        items: [
+          {
+            id: "dia-squarespace",
+            creator: "DIA Studio",
+            title: "Squarespace — Kinetic Identity",
+            url: "https://www.dia.studio/work/squarespace",
+            domain: "dia.studio/work/squarespace",
+            pull: "Typography behaving as architecture and modular grid physics—where type is the visual centerpiece rather than a flat caption layer."
+          },
+          {
+            id: "dia-nike",
+            creator: "DIA Studio",
+            title: "Nike — Express Yourself",
+            url: "https://www.dia.studio/work/nike-express-yourself",
+            domain: "dia.studio/work/nike-express-yourself",
+            pull: "Extreme scale contrast and rhythmic typographic loops driven by physical motion instead of template text fades."
+          },
+          {
+            id: "mvsm-flyknit",
+            creator: "ManvsMachine",
+            title: "Nike Flyknit — Infinite Possibilities",
+            url: "https://mvsm.com/project/flyknit",
+            domain: "mvsm.com/project/flyknit",
+            pull: "Blending macro physical materiality with bold, razor-sharp kinetic type transitions."
+          },
+          {
+            id: "dumbar-cities",
+            creator: "Studio Dumbar",
+            title: "Cities in Motion",
+            url: "https://studiodumbar.com/work/cities-in-motion",
+            domain: "studiodumbar.com/work/cities-in-motion",
+            pull: "Disciplined geometric grids and crisp timing that turn simple words and numbers into unmistakable high-craft design."
+          },
+          {
+            id: "apple-dont-blink",
+            creator: "Apple",
+            title: "Don't Blink",
+            url: "https://www.youtube.com/watch?v=tMYj2PH5S5E",
+            yt: "tMYj2PH5S5E",
+            pull: "Sharp dark-to-light polarity flips, optical-center words, and frame-exact rhythmic precision.",
+            leave: "Rapid keynote flash speed—dial the pace much calmer here so hardware gravity owns the frame."
+          }
+        ]
+      },
+      {
+        id: "sound",
+        num: "06",
+        title: "Sound Design, Mechanical Rhythm & The Silence Drop",
+        items: [
+          {
+            id: "apple-quiet",
+            creator: "Apple",
+            title: "AirPods Pro — Quiet the Noise",
+            url: "https://www.youtube.com/watch?v=oWaYlnV0VuU",
+            yt: "oWaYlnV0VuU",
+            pull: "The psychological punch of abruptly killing sound into near-total silence—that exact acoustic void makes a dark-to-sunlit shutter cut hit hard."
+          },
+          {
+            id: "honda-cog",
+            creator: "Honda",
+            title: "The Cog",
+            url: "https://www.youtube.com/watch?v=bl2U1p3fVRk",
+            yt: "bl2U1p3fVRk",
+            pull: "Zero music, zero voiceover—letting real physical clicks, rolls, and tactile acoustics compose the entire tension curve."
+          }
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = "c1_ref_board_v1";
+    let state = {};
+    try {
+      state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    } catch {
+      state = {};
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      updateStats();
+    }
+
+    function updateStats() {
+      let yes = 0, maybe = 0;
+      for (const s of SECTIONS) {
+        for (const it of s.items) {
+          const v = state[it.id]?.vote;
+          if (v === "yes") yes++;
+          else if (v === "maybe") maybe++;
+        }
+      }
+      document.getElementById("stats").textContent = `${yes} Yes · ${maybe} Maybe`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderBoard() {
+      const board = document.getElementById("board");
+      board.innerHTML = SECTIONS.map((sec) => {
+        const cardsHtml = sec.items.map((it) => {
+          const cur = state[it.id] || {};
+          const vote = cur.vote || "";
+          const note = cur.note || "";
+          const mediaHtml = it.yt
+            ? `<button class="yt-trigger" data-yt="${it.yt}" data-title="${escapeHtml(it.title)}" type="button" aria-label="Play ${escapeHtml(it.title)}">
+                 <img src="https://i.ytimg.com/vi/${it.yt}/hqdefault.jpg" alt="${escapeHtml(it.creator)} — ${escapeHtml(it.title)}" loading="lazy">
+                 <span class="play-pill"><span class="play-tri"></span></span>
+               </button>`
+            : `<a class="studio-plate" href="${it.url}" target="_blank" rel="noopener noreferrer">
+                 <span class="studio-badge">${escapeHtml(it.creator)} · Case Study</span>
+                 <span class="studio-big">${escapeHtml(it.title)}</span>
+                 <span class="studio-url"><span>${escapeHtml(it.domain)}</span><span>Open ↗</span></span>
+               </a>`;
+
+          return `
+            <article class="card" data-id="${it.id}" data-vote="${vote}">
+              <div class="media">${mediaHtml}</div>
+              <div class="body">
+                <div class="card-top">
+                  <div>
+                    <div class="creator">${escapeHtml(it.creator)}</div>
+                    <h2 class="title">${escapeHtml(it.title)}</h2>
+                  </div>
+                  <a class="ext-link" href="${it.url}" target="_blank" rel="noopener noreferrer">Open ↗</a>
+                </div>
+                <p class="pull"><strong>Steal</strong>${escapeHtml(it.pull)}</p>
+                ${it.leave ? `<p class="leave"><strong>Skip</strong>${escapeHtml(it.leave)}</p>` : ""}
+              </div>
+              <div class="footer">
+                <div class="votes">
+                  <button class="vbtn ${vote === "yes" ? "active-yes" : ""}" data-action="vote" data-val="yes" type="button">Yes</button>
+                  <button class="vbtn ${vote === "maybe" ? "active-maybe" : ""}" data-action="vote" data-val="maybe" type="button">Maybe</button>
+                  <button class="vbtn ${vote === "pass" ? "active-pass" : ""}" data-action="vote" data-val="pass" type="button">Pass</button>
+                </div>
+                <input class="note-input" data-action="note" type="text" placeholder="Reaction / exact moment to pull..." value="${escapeHtml(note)}">
+              </div>
+            </article>
+          `;
+        }).join("");
+
+        return `
+          <section class="section" data-cat="${sec.id}">
+            <div class="section-head">
+              <h2 class="section-title"><span class="section-num">${sec.num}</span>${escapeHtml(sec.title)}</h2>
+              <span class="section-count">${sec.items.length} refs</span>
+            </div>
+            <div class="grid">${cardsHtml}</div>
+          </section>
+        `;
+      }).join("");
+      updateStats();
+    }
+
+    document.getElementById("filters").addEventListener("click", (e) => {
+      const btn = e.target.closest(".tab");
+      if (!btn) return;
+      document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+      btn.classList.add("active");
+      const cat = btn.dataset.cat;
+      document.querySelectorAll(".section").forEach((sec) => {
+        sec.classList.toggle("hidden", cat !== "all" && sec.dataset.cat !== cat);
+      });
+    });
+
+    document.getElementById("board").addEventListener("click", (e) => {
+      const ytBtn = e.target.closest(".yt-trigger");
+      if (ytBtn) {
+        const yt = ytBtn.dataset.yt;
+        const title = ytBtn.dataset.title || "Video";
+        const media = ytBtn.parentElement;
+        media.innerHTML = `<iframe src="https://www.youtube.com/embed/${yt}?autoplay=1&rel=0" title="${escapeHtml(title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+        return;
+      }
+
+      const vbtn = e.target.closest("[data-action='vote']");
+      if (vbtn) {
+        const card = vbtn.closest(".card");
+        const id = card.dataset.id;
+        const val = vbtn.dataset.val;
+        const prev = state[id]?.vote || "";
+        const next = prev === val ? "" : val;
+        state[id] = { ...(state[id] || {}), vote: next };
+        card.dataset.vote = next;
+        card.querySelectorAll("[data-action='vote']").forEach((b) => {
+          b.className = "vbtn" + (b.dataset.val === next ? ` active-${next}` : "");
+        });
+        saveState();
+      }
+    });
+
+    document.getElementById("board").addEventListener("input", (e) => {
+      const inp = e.target.closest("[data-action='note']");
+      if (!inp) return;
+      const card = inp.closest(".card");
+      const id = card.dataset.id;
+      state[id] = { ...(state[id] || {}), note: inp.value };
+      saveState();
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      const lines = ["### C1 Reference Picks"];
+      for (const s of SECTIONS) {
+        for (const it of s.items) {
+          const st = state[it.id] || {};
+          if (st.vote === "yes" || st.vote === "maybe" || (st.note && st.note.trim())) {
+            const tag = st.vote ? st.vote.toUpperCase() : "NOTE";
+            const noteStr = st.note && st.note.trim() ? ` — "${st.note.trim()}"` : "";
+            lines.push(`- **[${tag}] ${it.creator} — ${it.title}** (${it.url})${noteStr}`);
+          }
+        }
+      }
+      if (lines.length === 1) lines.push("- (No picks selected yet — mark Yes/Maybe on cards first)");
+      const out = lines.join("\n");
+      try {
+        await navigator.clipboard.writeText(out);
+        const btn = document.getElementById("copyBtn");
+        btn.textContent = "Copied!";
+        setTimeout(() => (btn.textContent = "Copy Picks"), 1500);
+      } catch {
+        prompt("Copy your picks:", out);
+      }
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      state = {};
+      saveState();
+      renderBoard();
+    });
+
+    renderBoard();
+  </script>
+</body>
+</html>
